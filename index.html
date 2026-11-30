@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FORJA & SEGURIDAD | Chapas, Manijas y Cerrojos</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <!-- BARRA DE NAVEGACIÓN -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="logo" onclick="mostrarVista('tienda')">
+        <span class="logo-badge">🔐</span>
+        <div>
+          <h1>FORJA &amp; SEGURIDAD</h1>
+          <small>Chapas • Manijas • Cerrojos</small>
+        </div>
+      </div>
+
+      <nav class="nav-actions">
+        <button class="btn-nav active" id="nav-tienda" onclick="mostrarVista('tienda')">Catálogo</button>
+        <button class="btn-nav hidden" id="nav-mis-pedidos" onclick="mostrarVista('mis-pedidos')">Mis Pedidos</button>
+        <button class="btn-nav hidden" id="nav-admin" onclick="mostrarVista('admin')">Panel Admin</button>
+
+        <button class="btn-cart" onclick="toggleCarrito()">
+          🛒 Carrito <span class="cart-pill" id="cart-count">0</span>
+        </button>
+
+        <button class="btn-admin-key" id="btn-abrir-admin" onclick="abrirModalAdmin()">🔑 Administrador</button>
+
+        <div id="user-area">
+          <button class="btn-ghost" onclick="abrirModalAuth()">Ingresar / Cuenta</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- VISTA 1: TIENDA / CATÁLOGO -->
+  <main id="vista-tienda" class="container main-section">
+    <!-- HERO LLAMATIVO -->
+    <section class="hero-card">
+      <div class="hero-copy">
+        <span class="hero-kicker">⚡ LÍNEA RESIDENCIAL &amp; ALTA SEGURIDAD</span>
+        <h2>Protege y renueva tus puertas con estilo</h2>
+        <p>Chapas para dormitorio y baño, manijas de diseño interior y cerrojos reforzados en oferta.</p>
+      </div>
+      <div class="hero-highlights">
+        <div class="highlight-box">
+          <strong>🔥 Ofertas Activas</strong>
+          <span>Ahorra hasta 25%</span>
+        </div>
+        <div class="highlight-box">
+          <strong>🚚 Envío y Pago Fácil</strong>
+          <span>Yape, Plin, Transferencia o Contra Entrega</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN DE OFERTAS DESTACADAS -->
+    <section class="ofertas-section" id="seccion-ofertas">
+      <div class="section-title-row">
+        <div>
+          <span class="tag-oferta">🔥 OPORTUNIDADES DEL DÍA</span>
+          <h2>Ofertas Especiales</h2>
+        </div>
+        <button class="btn-link" onclick="filtrarCategoria('ofertas', document.getElementById('cat-ofertas'))">Ver todas las ofertas →</button>
+      </div>
+      <div id="ofertas-grid" class="ofertas-grid"></div>
+    </section>
+
+    <!-- FILTROS Y BUSCADOR -->
+    <section class="catalogo-section" id="seccion-catalogo">
+      <div class="section-title-row">
+        <div>
+          <h2>Catálogo Completo</h2>
+          <p class="subtitle">Elige la cantidad que deseas llevar en cada producto</p>
+        </div>
+      </div>
+
+      <div class="filtros-bar">
+        <div class="categorias">
+          <button class="cat-btn active" id="cat-todos" onclick="filtrarCategoria('todos', this)">Todos</button>
+          <button class="cat-btn cat-btn-oferta" id="cat-ofertas" onclick="filtrarCategoria('ofertas', this)">🔥 En Oferta</button>
+          <button class="cat-btn" onclick="filtrarCategoria('dormitorio', this)">Chapas Dormitorio</button>
+          <button class="cat-btn" onclick="filtrarCategoria('bano', this)">Chapas Baño</button>
+          <button class="cat-btn" onclick="filtrarCategoria('manijas', this)">Manijas Interior</button>
+          <button class="cat-btn" onclick="filtrarCategoria('cerrojos', this)">Cerrojos</button>
+        </div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="buscador" placeholder="Buscar por nombre o acabado..." oninput="renderizarProductos()">
+        </div>
+      </div>
+
+      <!-- GRID DE PRODUCTOS -->
+      <div id="productos-grid" class="productos-grid"></div>
+    </section>
+  </main>
+
+  <!-- VISTA 2: MIS PEDIDOS (CLIENTE) -->
+  <section id="vista-mis-pedidos" class="container main-section hidden">
+    <div class="section-header">
+      <div>
+        <h2>Mis Pedidos</h2>
+        <p class="subtitle">Revisa el estado, entrega y método de pago de tus compras</p>
+      </div>
+      <button class="btn-ghost" onclick="mostrarVista('tienda')">← Volver al catálogo</button>
+    </div>
+    <div id="lista-mis-pedidos" class="pedidos-lista"></div>
+  </section>
+
+  <!-- VISTA 3: PANEL ADMINISTRADOR -->
+  <section id="vista-admin" class="container main-section hidden">
+    <div class="section-header">
+      <div>
+        <h2>Panel de Administración</h2>
+        <p class="subtitle">Ventas confirmadas, pedidos pendientes e inventario</p>
+      </div>
+      <button class="btn-primary" onclick="abrirModalNuevoProducto()">+ Nuevo Producto</button>
+    </div>
+
+    <!-- TARJETAS DE MÉTRICAS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Ventas Confirmadas (Ya Hechas)</span>
+        <h3 id="stat-ventas-total" class="text-green">S/ 0.00</h3>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Monto Pendiente</span>
+        <h3 id="stat-pendiente-monto" class="text-orange">S/ 0.00</h3>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Pedidos Ya Hechos</span>
+        <h3 id="stat-pedidos-hechos">0</h3>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Pedidos Pendientes</span>
+        <h3 id="stat-pedidos-pendientes">0</h3>
+      </div>
+    </div>
+
+    <!-- TABS ADMIN -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" onclick="cambiarTabAdmin('pendientes', this)">⏳ Pedidos Pendientes</button>
+      <button class="tab-btn" onclick="cambiarTabAdmin('hechos', this)">✅ Pedidos Ya Hechos (Ventas)</button>
+      <button class="tab-btn" onclick="cambiarTabAdmin('inventario', this)">📦 Inventario / Ofertas</button>
+    </div>
+
+    <div id="admin-contenido"></div>
+  </section>
+
+  <!-- CARRITO LATERAL (DRAWER) -->
+  <div id="carrito-overlay" class="overlay hidden" onclick="toggleCarrito()"></div>
+  <aside id="carrito-drawer" class="drawer">
+    <div class="drawer-header">
+      <h3>🛒 Tu Carrito</h3>
+      <button class="btn-close" onclick="toggleCarrito()">✕</button>
+    </div>
+    <div id="carrito-items" class="drawer-body"></div>
+    <div class="drawer-footer">
+      <div class="total-row">
+        <span>Total a pagar:</span>
+        <strong id="carrito-total">S/ 0.00</strong>
+      </div>
+      <button class="btn-primary btn-full" onclick="abrirModalCheckout()">Continuar con el Pedido →</button>
+    </div>
+  </aside>
+
+  <!-- MODAL CHECKOUT: DIRECCIÓN DE ENVÍO Y MÉTODO DE PAGO -->
+  <div id="modal-checkout" class="modal hidden">
+    <div class="modal-box modal-checkout-box">
+      <div class="modal-header">
+        <h3>📦 Entrega y Método de Pago</h3>
+        <button class="btn-close" onclick="cerrarModalCheckout()">✕</button>
+      </div>
+
+      <form id="form-checkout" onsubmit="confirmarPedidoFinal(event)">
+        <!-- MODALIDAD DE ENTREGA -->
+        <label>1. ¿Cómo deseas recibir tu pedido?</label>
+        <div class="opciones-grid-2">
+          <label class="opcion-radio-card">
+            <input type="radio" name="tipo-entrega" value="Envío a domicilio" checked onchange="actualizarCamposEntrega()">
+            <div>
+              <strong>🚚 Envío a domicilio</strong>
+              <small>Llevamos tu pedido a tu dirección</small>
+            </div>
+          </label>
+          <label class="opcion-radio-card">
+            <input type="radio" name="tipo-entrega" value="Recojo en tienda" onchange="actualizarCamposEntrega()">
+            <div>
+              <strong>🏪 Recojo en tienda</strong>
+              <small>Retira sin costo adicional</small>
+            </div>
+          </label>
+        </div>
+
+        <!-- DATOS DE ENVÍO -->
+        <div id="bloque-direccion-envio">
+          <label>Dirección exacta de envío *</label>
+          <input type="text" id="checkout-direccion" required placeholder="Ej. Jr. Huánuco 450, Dpto. 201">
+
+          <label>Distrito / Ciudad y Referencia</label>
+          <input type="text" id="checkout-referencia" placeholder="Ej. Frente al parque central, portón negro">
+        </div>
+
+        <label>Teléfono / WhatsApp de contacto *</label>
+        <input type="tel" id="checkout-telefono" required placeholder="Ej. 973 601 242">
+
+        <!-- MÉTODO DE PAGO -->
+        <label style="margin-top:14px;">2. Elige tu método de pago *</label>
+        <div class="pagos-lista">
+          <label class="opcion-pago-card">
+            <input type="radio" name="metodo-pago" value="Yape / Plin" checked onchange="mostrarInfoPago()">
+            <div>
+              <strong>📱 Yape / Plin</strong>
+              <small>Pago rápido al instante con QR o número</small>
+            </div>
+          </label>
+
+          <label class="opcion-pago-card">
+            <input type="radio" name="metodo-pago" value="Pago Contra Entrega" onchange="mostrarInfoPago()">
+            <div>
+              <strong>💵 Pago Contra Entrega</strong>
+              <small>Pagas en efectivo o Yape al recibir tus productos</small>
+            </div>
+          </label>
+
+          <label class="opcion-pago-card">
+            <input type="radio" name="metodo-pago" value="Transferencia Bancaria" onchange="mostrarInfoPago()">
+            <div>
+              <strong>🏦 Transferencia Bancaria</strong>
+              <small>BCP, Interbank o BBVA</small>
+            </div>
+          </label>
+
+          <label class="opcion-pago-card">
+            <input type="radio" name="metodo-pago" value="Tarjeta de Débito / Crédito" onchange="mostrarInfoPago()">
+            <div>
+              <strong>💳 Tarjeta de Débito / Crédito</strong>
+              <small>POS inalámbrico al entregar o enlace de pago</small>
+            </div>
+          </label>
+        </div>
+
+        <div id="detalle-pago-box" class="detalle-pago-info">
+          📱 <strong>Yape / Plin al número:</strong> 973 601 242 (A nombre de Forja &amp; Seguridad). Envía tu comprobante al confirmar.
+        </div>
+
+        <div class="resumen-checkout">
+          <div class="resumen-linea">
+            <span>Productos (<span id="checkout-cant-items">0</span>):</span>
+            <strong id="checkout-total-final">S/ 0.00</strong>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary btn-full">✅ Confirmar y Enviar Pedido</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ELEGIR CANTIDAD AL AGREGAR -->
+  <div id="modal-cantidad" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>¿Cuántas unidades deseas llevar?</h3>
+        <button class="btn-close" onclick="cerrarModalCantidad()">✕</button>
+      </div>
+      <div class="cantidad-producto-info">
+        <div class="cantidad-icono" id="cant-icono">🔐</div>
+        <div>
+          <strong id="cant-nombre">Producto</strong>
+          <div class="muted-small" id="cant-acabado">Acabado</div>
+          <div class="cantidad-precio-linea">
+            <span id="cant-precio-unit">S/ 0.00</span>
+            <span class="stock-tag" id="cant-stock-info">Stock: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="selector-unidades-box">
+        <label>Cantidad de unidades</label>
+        <div class="stepper-grande">
+          <button type="button" onclick="ajustarCantidadModal(-1)">−</button>
+          <input type="number" id="cant-input" min="1" value="1" oninput="validarCantidadModal()">
+          <button type="button" onclick="ajustarCantidadModal(1)">+</button>
+        </div>
+        <div class="atrasos-rapidos">
+          <button type="button" class="chip-cant" onclick="fijarCantidadModal(1)">1 ud.</button>
+          <button type="button" class="chip-cant" onclick="fijarCantidadModal(2)">2 uds.</button>
+          <button type="button" class="chip-cant" onclick="fijarCantidadModal(5)">5 uds.</button>
+          <button type="button" class="chip-cant" onclick="fijarCantidadModal(10)">10 uds.</button>
+        </div>
+      </div>
+
+      <div class="subtotal-modal-row">
+        <span>Subtotal:</span>
+        <strong id="cant-subtotal">S/ 0.00</strong>
+      </div>
+
+      <button type="button" class="btn-primary btn-full" id="btn-confirmar-cantidad" onclick="confirmarAgregarCantidad()">
+        Agregar al Carrito
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL INICIAR SESIÓN / CREAR CUENTA (CLIENTES) -->
+  <div id="modal-auth" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="auth-titulo">Iniciar Sesión</h3>
+        <button class="btn-close" onclick="cerrarModalAuth()">✕</button>
+      </div>
+
+      <div class="auth-switch">
+        <button id="tab-login" class="active" onclick="cambiarModoAuth('login')">Ingresar</button>
+        <button id="tab-registro" onclick="cambiarModoAuth('registro')">Crear Cuenta</button>
+      </div>
+
+      <form id="form-auth" onsubmit="manejarAuth(event)">
+        <div id="campos-registro" class="hidden">
+          <label>Nombre completo</label>
+          <input type="text" id="auth-nombre" placeholder="Ej. Carlos Mendoza">
+
+          <label>Teléfono / WhatsApp</label>
+          <input type="text" id="auth-telefono" placeholder="Ej. 973 601 242">
+
+          <label>Dirección de entrega</label>
+          <input type="text" id="auth-direccion" placeholder="Ej. Av. Principal 123">
+        </div>
+
+        <label>Correo electrónico</label>
+        <input type="email" id="auth-email" required placeholder="tu@correo.com">
+
+        <label>Contraseña</label>
+        <input type="password" id="auth-pass" required placeholder="••••••••">
+
+        <button type="submit" class="btn-primary btn-full" id="btn-auth-submit">Ingresar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ACCESO ADMINISTRADOR (CONTRASEÑA) -->
+  <div id="modal-admin-pass" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔑 Acceso Administrador</h3>
+        <button class="btn-close" onclick="cerrarModalAdmin()">✕</button>
+      </div>
+      <form onsubmit="verificarClaveAdmin(event)">
+        <label>Contraseña de administrador</label>
+        <input type="password" id="admin-pass-input" required placeholder="Ingresa tu contraseña">
+        <button type="submit" class="btn-primary btn-full">Entrar al Panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL AGREGAR PRODUCTO (ADMIN) -->
+  <div id="modal-producto" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Nuevo Producto</h3>
+        <button class="btn-close" onclick="cerrarModalNuevoProducto()">✕</button>
+      </div>
+      <form onsubmit="guardarNuevoProducto(event)">
+        <label>Nombre del producto</label>
+        <input type="text" id="prod-nombre" required placeholder="Ej. Chapa Blindada 3 Golpes">
+
+        <label>Categoría</label>
+        <select id="prod-categoria" required>
+          <option value="dormitorio">Chapa para Dormitorio</option>
+          <option value="bano">Chapa para Baño</option>
+          <option value="manijas">Manija de Interior</option>
+          <option value="cerrojos">Cerrojo de Seguridad</option>
+        </select>
+
+        <label>Acabado / Material</label>
+        <input type="text" id="prod-acabado" required placeholder="Ej. Acero Inoxidable / Negro Mate">
+
+        <label>Precio normal (S/)</label>
+        <input type="number" step="0.01" id="prod-precio" required placeholder="85.00">
+
+        <label>Precio de oferta (S/) — opcional</label>
+        <input type="number" step="0.01" id="prod-oferta" placeholder="Ej. 69.00 (dejar vacío si no está en oferta)">
+
+        <label>Stock inicial</label>
+        <input type="number" id="prod-stock" required placeholder="15">
+
+        <button type="submit" class="btn-primary btn-full">Guardar Producto</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2026 FORJA &amp; SEGURIDAD — Chapas, Manijas y Cerrojos</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
